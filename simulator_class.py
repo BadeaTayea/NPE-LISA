@@ -10,17 +10,22 @@ from scipy.signal import welch
 
 
 class Simulator:
-    def __init__(self, N, dt, prior, noise_flag=True, sens_kwargs=None, modes=None, seed=None):
+    def __init__(self, N, dt, prior, noise_flag=True, sens_kwargs=None, modes=None, seed=None, signal_flag=True, Tobs=None):
         self.noise_flag = noise_flag
+        self.signal_flag = signal_flag
         self.N = N
         self.dt = dt
-        self.Tobs = YRSID_SI / 2.
+        # self.Tobs = YRSID_SI / 2.
+        # self.N_samples = int(self.Tobs / self.dt)
+        self.Tobs = float(Tobs) if Tobs is not None else (YRSID_SI / 2.0)
         self.N_samples = int(self.Tobs / self.dt)
         self.Tobs = self.N_samples * self.dt
+        
         self.freq = np.fft.rfftfreq(self.N_samples, self.dt)
         self.freq[0] = self.freq[1]
         self.prior = prior
         self.seed = seed
+        
         if sens_kwargs is None:
             sens_kwargs = dict(stochastic_params=(self.Tobs,))
         self.sens_mat = AET1SensitivityMatrix(self.freq, **sens_kwargs)
@@ -56,6 +61,9 @@ class Simulator:
             freqs=self.freq, modes=self.modes,
             direct=False, fill=True, squeeze=True, length=1024
         )[0]
+
+        if not self.signal_flag:
+            wave_freq_domain[...] = 0.0 
         
         wave_time_domain = np.fft.irfft(wave_freq_domain, axis=-1)
         

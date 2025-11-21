@@ -112,8 +112,6 @@ def plot_profile_result(res, xlabel, title=None, show=True):
 
 
 
-
-
 # Visualization of model variation (limit points to plot)
 # def visualize_model_variation(sim, fixed_params, param_key, grid, freq,
 #                               channel=0, fmin=None, fmax=None, thin=10, max_traces=8, alpha=0.35):
